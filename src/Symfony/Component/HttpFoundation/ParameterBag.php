@@ -206,7 +206,7 @@ class ParameterBag implements \IteratorAggregate, \Countable
     /**
      * Filter key.
      *
-     * @param int                                     $filter  FILTER_* constant
+     * @param \Closure|int                            $filter  FILTER_* constant or a callback
      * @param int|array{flags?: int, options?: array} $options Flags from FILTER_* constants
      *
      * @see https://php.net/filter-var
@@ -214,7 +214,7 @@ class ParameterBag implements \IteratorAggregate, \Countable
      * @throws UnexpectedValueException if the parameter value is a non-stringable object
      * @throws UnexpectedValueException if the parameter value is invalid and \FILTER_NULL_ON_FAILURE is not set
      */
-    public function filter(string $key, mixed $default = null, int $filter = \FILTER_DEFAULT, mixed $options = []): mixed
+    public function filter(string $key, mixed $default = null, \Closure|int $filter = \FILTER_DEFAULT, mixed $options = []): mixed
     {
         $value = $this->get($key, $default);
 
@@ -232,7 +232,10 @@ class ParameterBag implements \IteratorAggregate, \Countable
             throw new UnexpectedValueException(\sprintf('Parameter value "%s" cannot be filtered.', $key));
         }
 
-        if ((\FILTER_CALLBACK & $filter) && !(($options['options'] ?? null) instanceof \Closure)) {
+        if ($filter instanceof \Closure) {
+            $options['options'] = $filter;
+            $filter = \FILTER_CALLBACK;
+        } elseif (\FILTER_CALLBACK === $filter && !(($options['options'] ?? null) instanceof \Closure)) {
             throw new \InvalidArgumentException(\sprintf('A Closure must be passed to "%s()" when FILTER_CALLBACK is used, "%s" given.', __METHOD__, get_debug_type($options['options'] ?? null)));
         }
 

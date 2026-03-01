@@ -289,6 +289,11 @@ class ParameterBagTest extends TestCase
     public function testFilterClosure()
     {
         $bag = new ParameterBag(['foo' => 'bar']);
+        $result = $bag->filter('foo', null, strtoupper(...));
+
+        $this->assertSame('BAR', $result);
+
+        $bag = new ParameterBag(['foo' => 'bar']);
         $result = $bag->filter('foo', null, \FILTER_CALLBACK, ['options' => strtoupper(...)]);
 
         $this->assertSame('BAR', $result);
